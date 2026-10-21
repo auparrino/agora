@@ -1,0 +1,71 @@
+{
+  "name": "Ágora — filosofía",
+  "short_name": "Ágora",
+  "description": "La historia de la filosofía para leer desde el celular: 117 semanas, de los presocráticos a hoy, con sus textos, argumentos, casos y conceptos, y un repaso para releer lo leído. Funciona sin internet.",
+  "lang": "es",
+  "id": "./?app=agora-lector",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4ede1",
+  "theme_color": "#b5532f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Seguir leyendo",
+      "short_name": "Leer",
+      "url": "./#inicio",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Para repasar hoy",
+      "short_name": "Repaso",
+      "url": "./#repaso",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Glosario",
+      "short_name": "Glosario",
+      "url": "./#glosario",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
