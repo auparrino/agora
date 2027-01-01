@@ -3,7 +3,7 @@
  *
  * Pantallas (por el hash de la URL, así todo anda bajo cualquier carpeta):
  *   #corrido/N[/sec]   la semana N entera, para leer de corrido (sec: una sección)
- *   #indice            las 18 estaciones, en dos ciclos, con sus semanas
+ *   #indice            las 20 estaciones, en tres ciclos, con sus semanas
  *   #repaso            las tarjetas que vencen hoy, para releer
  *   #glosario          todos los conceptos, con buscador
  *   #ajustes           tema, letra, copia del progreso
@@ -20,7 +20,7 @@
 (function () {
   "use strict";
   var N = window.Nucleo;
-  var APP_VERSION = "v1.0.1";
+  var APP_VERSION = "v1.1";
   var DATA = "lang/es/data/";
   var html = document.documentElement;
   var $app = document.getElementById("app");
@@ -64,8 +64,13 @@
       .replace(/\*\*((?:[^*]|\*[^*]+\*)+?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*([^*\n]+?)\*/g, "<em>$1</em>");
   }
+  /* Three or more « / » after a punctuation mark or so: a poem, in lines; « // » parts the stanzas. */
+  function verso(p) {
+    return p.split(" // ").map(function (e) { return '<p class="verso">' + md(e).split(" / ").join("<br>") + "</p>"; }).join("");
+  }
   function parrafos(s, cls) {
     return String(s || "").split(/\n+/).filter(function (p) { return p.trim(); }).map(function (p) {
+      if ((p.match(/[,;:.!?»\wáéíóúñ] \/ [\wáéíóúñÁÉÍÓÚÑ¡¿«]/g) || []).length >= 3 && p.indexOf("** / ") < 0 && !/a priori/.test(p)) return verso(p);
       return "<p" + (cls ? ' class="' + cls + '"' : "") + ">" + md(p) + "</p>";
     }).join("");
   }
@@ -213,9 +218,9 @@
       '</a><a class="btn sec" href="#repaso">Repasar</a></p></section>', S.era)) enfocar();
   }
   // ------------------------------------------------------------------ índice
-  function filaSemana(w) {
+  function filaSemana(w, viene) {
     var ok = S.leidas[w.week] != null;
-    return "<li><a class=\"fila" + (w.repaso ? " es-repaso" : "") + "\" href=\"#semana/" + w.week + "\">" +
+    return "<li" + (viene === true ? ' class="viene"' : "") + "><a class=\"fila" + (w.repaso ? " es-repaso" : "") + "\" href=\"#semana/" + w.week + "\">" +
       '<span class="num">' + w.week + "</span>" +
       '<span class="tit">' + md(w.title) + "<small>" + esc(w.rama.length ? w.rama.join(" · ") : w.tema) + "</small></span>" +
       (ok ? '<span class="ok" role="img" aria-label="leída">✓</span>' : '<span class="ok" aria-hidden="true"></span>') + "</a></li>";
@@ -226,13 +231,19 @@
       var foco = N.siguiente(rec.semanas, S.leidas, S.donde ? S.donde.semana : null) || 1;
       var abierta = (infoSemana(ix, foco) || ix.weeks[0]).season;
       var out = '<h1 tabindex="-1">Índice</h1><p class="lead">' + ix.nweeks + " semanas en " + ix.seasons.length +
-        " estaciones. Podés abrir cualquiera.</p>" +
+        " estaciones. Podés abrir cualquiera." +
+        (ix.weeks.some(function (w) { return w.tras; }) ? " Las que llevan una marca al costado son del tercer ciclo: se leen ahí." : "") + "</p>" +
         '<p class="muted">Vas por el recorrido <a href="#recorrido/' + rec.id + '">' + esc(rec.nombre) + '</a>. <a href="#recorridos">Ver los otros</a>.</p>' +
         '<nav class="saltos" aria-label="Ir a una estación"><ul>' + ix.seasons.map(function (s) {
           return '<li><button type="button" class="chip" data-ir="est-' + s.n + '" aria-label="Estación ' + s.n + '">' + s.n + "</button></li>";
         }).join("") + "</ul></nav>";
       var CICLOS = { 1: ["Primer ciclo", "La historia entera, con cada tradición en su momento."],
-                     2: ["Segundo ciclo", "La vuelta despacio: Asia, el islam y el judaísmo, África, América Latina, la teología, lo que faltaba de Occidente y el oficio."] };
+                     2: ["Segundo ciclo", "La vuelta despacio: Asia, el islam y el judaísmo, África, América Latina, la teología, lo que faltaba de Occidente y el oficio."],
+                     3: ["Tercer ciclo", "Lo que faltaba. Cada una de estas semanas se lee en su lugar, entre las de los otros dos ciclos."] };
+      // the weeks of the third cycle that are read after week n
+      var entran = function (n) {
+        return ix.weeks.filter(function (w) { return w.tras === n; }).map(function (w) { return filaSemana(w, true) + entran(w.week); }).join("");
+      };
       out += ix.seasons.map(function (s, i) {
         var ws = ix.weeks.filter(function (w) { return w.season === s.n; });
         var leidas = leidasDe(ws.map(function (w) { return w.week; }));
@@ -241,7 +252,7 @@
         return ciclo + '<details class="estacion" id="est-' + s.n + '"' + (s.n === abierta ? " open" : "") + "><summary>" +
           '<h3 id="h-est-' + s.n + '"><span class="sobre">Estación ' + s.n + "</span> " + md(s.name) + "</h3>" +
           '<span class="muted">Semanas ' + s.weeks[0] + " a " + s.weeks[1] + " · leídas " + leidas + " de " + ws.length + "</span></summary>" +
-          '<ol class="semanas">' + ws.map(filaSemana).join("") + "</ol></details>";
+          '<ol class="semanas">' + ws.map(function (w) { return filaSemana(w) + (s.ciclo < 3 ? entran(w.week) : ""); }).join("") + "</ol></details>";
       }).join("");
       if (!mostrar(t, out, S.era)) return;
       $app.querySelectorAll("[data-ir]").forEach(function (b) {
@@ -258,10 +269,13 @@
   function bloque(b, tag) {
     var out = '<div class="bloque">' + (tag ? '<h1 tabindex="-1">' + md(b.h) + "</h1>" : "<h4>" + md(b.h) + "</h4>") + parrafos(b.r);
     if (b.table) {
+      // a column of short cells doesn't ask for room: the table fits a phone better
+      var filas = (b.table.head ? [b.table.head] : []).concat(b.table.rows);
+      var breve = filas[0].map(function (_, k) { return filas.every(function (f) { return String(f[k] || "").length <= 12; }) ? ' class="breve"' : ""; });
       out += '<div class="tabla" role="region" tabindex="0" aria-label="Tabla: ' + esc(b.h.replace(/\*/g, "")) + '"><table>' +
-        (b.table.head ? "<thead><tr>" + b.table.head.map(function (c) { return '<th scope="col">' + md(c) + "</th>"; }).join("") + "</tr></thead>" : "") +
+        (b.table.head ? "<thead><tr>" + b.table.head.map(function (c, k) { return '<th scope="col"' + breve[k] + ">" + md(c) + "</th>"; }).join("") + "</tr></thead>" : "") +
         "<tbody>" + b.table.rows.map(function (row) {
-          return "<tr>" + row.map(function (c) { return "<td>" + md(c) + "</td>"; }).join("") + "</tr>";
+          return "<tr>" + row.map(function (c, k) { return "<td" + breve[k] + ">" + md(c) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
     }
     (b.ex || []).forEach(function (e) {
@@ -343,7 +357,7 @@
     if (w.dilemas && w.dilemas.length) {
       secs.push(["caso", w.dilemas.map(function (d, i) {
         return '<div class="caso">' + (w.dilemas.length > 1 ? '<h3><span class="sobre">Caso ' + (i + 1) + "</span></h3>" : "") +
-          parrafos(d.caso) +
+          parrafos(d.caso) + (d.pregunta ? '<p class="la-pregunta"><strong>' + md(d.pregunta) + "</strong></p>" : "") +
           '<p class="muted">Las posiciones posibles, quién las sostendría y qué tienen que responder:</p>' +
           '<div class="posiciones">' + d.opciones.map(function (o) {
             return '<article class="posicion"><h4>' + md(o.texto) + "</h4>" +

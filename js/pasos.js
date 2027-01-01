@@ -114,7 +114,8 @@ window.Pasos = function (L) {
 
   // ------------------------------------------------------------------ el caso: tomar posición
   function casoHTML(w, d, i) {
-    return cab(w.dilemas.length > 1 ? "Caso " + (i + 1) + " de " + w.dilemas.length : "Un caso", "¿Qué harías?") + L.parrafos(d.caso) +
+    return cab(w.dilemas.length > 1 ? "Caso " + (i + 1) + " de " + w.dilemas.length : "Un caso", "Para tomar posición") + L.parrafos(d.caso) +
+      '<p class="la-pregunta"><strong>' + md(d.pregunta || "¿Qué harías?") + "</strong></p>" +
       '<p class="muted">No hay una respuesta correcta. Elegí la que defenderías y mirá con quién quedás.</p>' +
       '<div class="posturas">' + d.opciones.map(function (o, k) {
         return '<div class="postura" data-k="' + k + '"><button type="button" aria-expanded="false">' + md(o.texto) + '</button><div class="con-quien" hidden>' +
@@ -351,8 +352,10 @@ window.Pasos = function (L) {
   }
   /* How far into its era a week is, 0 to 1: the light goes with it. */
   function avance(ix, w) {
-    var e = ix.eras.filter(function (x) { return x.n === w.era; })[0];
-    return (w.week - e.weeks[0]) / Math.max(1, e.weeks[1] - e.weeks[0]);
+    var era = {};
+    ix.weeks.forEach(function (x) { era[x.week] = x.era; });
+    var ws = ix.recorridos[0].semanas.filter(function (n) { return era[n] === w.era; });
+    return ws.indexOf(w.week) / Math.max(1, ws.length - 1);
   }
   function noche() {
     var t = document.documentElement.getAttribute("data-theme");

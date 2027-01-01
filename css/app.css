@@ -50,6 +50,8 @@ cite { font-style: italic; }
 :focus-visible { outline: 3px solid var(--sol); outline-offset: 2px; border-radius: 4px; }
 h1:focus, h2:focus, main:focus { outline: none; }
 
+.la-pregunta { font-size: 1.15rem; line-height: 1.35; margin: 18px 0 10px; }
+p.verso { line-height: 1.55; padding-left: 1.2em; text-indent: -1.2em; }
 .saltar { position: absolute; left: 8px; top: -120px; z-index: 50; background: var(--papel); color: var(--tinta);
   padding: 8px 12px; border-radius: 8px; box-shadow: var(--sombra); }
 .saltar:focus { top: 8px; }
@@ -155,6 +157,7 @@ ol.semanas { list-style: none; padding: 0; margin: 10px 0 0; border-top: 1px sol
 .fila small { display: block; color: var(--cinza); font-size: .78rem; margin-top: 2px; }
 .fila .ok { color: var(--mata-escuro); font-weight: 700; font-size: 1.1rem; text-align: center; }
 .fila.es-repaso .tit { font-style: italic; }
+.viene .fila { background: color-mix(in srgb, var(--papel) 55%, transparent); box-shadow: inset 4px 0 0 var(--coral); }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .fila .num { color: var(--coral-claro); } html:not([data-theme="light"]) .fila .ok { color: var(--mata-claro); } }
 html[data-theme="dark"] .fila .num { color: var(--coral-claro); }
 html[data-theme="dark"] .fila .ok { color: var(--mata-claro); }
@@ -183,6 +186,7 @@ ul.claves li { margin-bottom: .5em; }
   background: var(--papel); max-width: 100%; }
 .tabla table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.45; }
 .tabla th, .tabla td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cinza-claro); min-width: 7em; }
+.tabla .breve { min-width: 0; }
 .tabla th { background: var(--pedra); font-weight: 700; }
 .tabla tr:last-child td { border-bottom: none; }
 
