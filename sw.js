@@ -14,7 +14,7 @@
  * caché vieja.  Las cachés llevan el prefijo «agora-»: en el mismo origen
  * viven otras apps y sus cachés no se tocan nunca.
  */
-var VERSION = "agora-v1.1";
+var VERSION = "agora-v1.2";
 var PREFIX = "agora-";
 var DATA = "lang/es/data/";
 
@@ -30,6 +30,7 @@ var SHELL = [
   "js/camino.js",
   "js/pasos.js",
   "js/explorar.js",
+  "js/mapa.js",
   "js/lector.js",
   "fonts/atkinson-400-normal.woff2",
   "fonts/atkinson-400-italic.woff2",
